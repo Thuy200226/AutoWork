@@ -1,0 +1,2 @@
+"""AutoWork application package."""
+

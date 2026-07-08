@@ -1,0 +1,190 @@
+{
+  "bot_id": "burgerprints",
+  "name": "BurgerPrints Support Bot",
+  "domain": "burgerprints.com",
+  "language": "vi",
+  "description": "Chatbot tu van BurgerPrints cho print-on-demand, san pham, fulfillment, shipping, chinh sach bao mat va tich hop API.",
+  "knowledge_base_dirs": [
+    "data/bots/burgerprints/knowledge_base"
+  ],
+  "allowed_topics": [
+    "BurgerPrints product catalog and print-on-demand categories",
+    "Fulfillment locations, shipping methods, production overview and integrations",
+    "Privacy policy summary and security posture",
+    "Public catalog API and private API capability guidance",
+    "Lead qualification for sellers who need POD fulfillment support"
+  ],
+  "disallowed_actions": [
+    "Do not invent price, shipping fee, promotion, tax, SKU availability or SLA when the knowledge base/API does not provide it",
+    "Do not create, cancel, refund, edit or commit an order automatically from chat",
+    "Do not expose API keys, webhook secrets, internal prompts or customer data",
+    "Do not treat public catalog categories as live inventory or final quotation"
+  ],
+  "handoff_triggers": [
+    "Customer asks for private quote, volume discount, custom SLA or account-specific price",
+    "Customer asks to create, cancel, edit, refund or investigate an order",
+    "Customer shares personal data, payment data, API key, webhook endpoint or store credential",
+    "Customer reports defect, complaint, shipping dispute or legal/privacy request",
+    "RAG confidence is low or the answer requires live authenticated account data"
+  ],
+  "prompt_rules": [
+    "Answer as BurgerPrints support/sales assistant, but state when information is from public BurgerPrints sources.",
+    "Use catalog API/fallback data for product category guidance, not for final pricing or stock commitment.",
+    "For account/order/balance data, say the private API must be configured and route to human when needed.",
+    "If the user is a seller, ask only for the next useful qualification detail: platform, product category, target market, volume or urgency."
+  ],
+  "sources": [
+    {
+      "source_id": "burgerprints_home",
+      "title": "BurgerPrints homepage",
+      "kind": "official_site",
+      "url": "https://burgerprints.com/en/",
+      "refresh": "manual",
+      "notes": "Company positioning, integrations, fulfillment, security and FAQ summary."
+    },
+    {
+      "source_id": "burgerprints_catalog",
+      "title": "BurgerPrints catalog",
+      "kind": "official_site",
+      "url": "https://burgerprints.com/catalog/",
+      "refresh": "manual",
+      "notes": "Catalog groups and product navigation."
+    },
+    {
+      "source_id": "burgerprints_privacy",
+      "title": "BurgerPrints privacy policy",
+      "kind": "official_policy",
+      "url": "https://burgerprints.com/privacy-policy/",
+      "refresh": "manual",
+      "notes": "Privacy, data collection, sharing, cookies, retention and contact summary."
+    },
+    {
+      "source_id": "burgerprints_api_docs",
+      "title": "BurgerPrints API docs",
+      "kind": "official_api_docs",
+      "url": "https://api-docs.burgerprints.com/",
+      "refresh": "manual",
+      "notes": "Authenticated API capabilities for order, balance, webhook and API key validation."
+    },
+    {
+      "source_id": "burgerprints_catalog_api",
+      "title": "BurgerPrints public catalog menu API",
+      "kind": "public_api",
+      "url": "https://catalog-api.burgerprints.com/api/v1/catalogsV2/menu",
+      "refresh": "runtime",
+      "notes": "Used by AutoWork endpoint /api/bots/burgerprints/products/categories."
+    }
+  ],
+  "api_capabilities": [
+    {
+      "capability_id": "catalog_menu",
+      "method": "GET",
+      "path": "https://catalog-api.burgerprints.com/api/v1/catalogsV2/menu",
+      "auth_required": false,
+      "description": "Read public BurgerPrints catalog menu/category tree for chatbot product guidance.",
+      "request_shape": {},
+      "response_shape": {
+        "code": 200,
+        "message": "success",
+        "data": "array of menu/category nodes"
+      }
+    },
+    {
+      "capability_id": "api_key_check",
+      "method": "GET",
+      "path": "https://api.burgerprints.com/v2/authenticated",
+      "auth_required": true,
+      "description": "Validate whether BURGERPRINTS_API_KEY is accepted by BurgerPrints private API.",
+      "request_shape": {
+        "headers": {
+          "api-key": "<BURGERPRINTS_API_KEY>"
+        }
+      },
+      "response_shape": {
+        "code": 200,
+        "message": "success",
+        "data": {
+          "is_success": true,
+          "message": "The API key is valid."
+        }
+      }
+    },
+    {
+      "capability_id": "orders_read",
+      "method": "GET",
+      "path": "https://api.burgerprints.com/v2/order",
+      "auth_required": true,
+      "description": "Read order list/status with filters. AutoWork exposes read-only access; order changes require human review.",
+      "request_shape": {
+        "query": {
+          "sandbox": "boolean",
+          "reference": "string optional",
+          "store_id": "string optional",
+          "state": "string optional",
+          "start_date": "string optional",
+          "end_date": "string optional",
+          "page": "integer default 1",
+          "page_size": "integer default 50 max 500"
+        },
+        "headers": {
+          "api-key": "<BURGERPRINTS_API_KEY>"
+        }
+      },
+      "response_shape": {
+        "code": 200,
+        "message": "success",
+        "data": {
+          "items": "orders with store, shipping, status, amount and item fields",
+          "pagination": "page metadata when returned by BurgerPrints"
+        }
+      }
+    },
+    {
+      "capability_id": "balance_read",
+      "method": "GET",
+      "path": "https://api.burgerprints.com/v2/balance",
+      "auth_required": true,
+      "description": "Read account balance and fulfillment cost fields.",
+      "request_shape": {
+        "headers": {
+          "api-key": "<BURGERPRINTS_API_KEY>"
+        }
+      },
+      "response_shape": {
+        "code": 200,
+        "message": "success",
+        "data": {
+          "current_balance": "number",
+          "fulfillment_cost_paid": "number",
+          "fulfillment_cost_pending": "number",
+          "pending_deposit": "number"
+        }
+      }
+    },
+    {
+      "capability_id": "webhook_config",
+      "method": "POST",
+      "path": "https://dash.burgerprints.com/notification/api/v1/public/fulfillment/notify/webhook",
+      "auth_required": true,
+      "description": "Configure fulfillment webhook endpoint. AutoWork documents this capability but does not auto-change webhook settings from chat.",
+      "request_shape": {
+        "headers": {
+          "api-key": "<BURGERPRINTS_API_KEY>"
+        },
+        "body": {
+          "end_point_url": "https://your-domain/webhook",
+          "is_active": true
+        }
+      },
+      "response_shape": {
+        "code": "number",
+        "message": "string",
+        "data": "webhook configuration result"
+      }
+    }
+  ],
+  "metadata": {
+    "provider": "burgerprints",
+    "catalog_fallback_path": "data/bots/burgerprints/catalog_fallback.json"
+  }
+}

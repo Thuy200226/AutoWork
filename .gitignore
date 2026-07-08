@@ -1,0 +1,13 @@
+.venv/
+.venv312/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.env
+storage/**/*.json
+storage/**/*.jsonl
+storage/**/*.tmp
+dist/
+*.egg-info/

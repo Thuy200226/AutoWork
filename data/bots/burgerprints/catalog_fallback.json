@@ -1,0 +1,105 @@
+{
+  "source_url": "https://catalog-api.burgerprints.com/api/v1/catalogsV2/menu",
+  "categories": [
+    {
+      "category_id": "new-arrivals",
+      "name": "New Arrivals",
+      "path": ["New Arrivals"],
+      "parent_id": null,
+      "source": "local_fallback",
+      "metadata": {"group": "catalog"}
+    },
+    {
+      "category_id": "best-sellers",
+      "name": "Best Sellers",
+      "path": ["Best Sellers"],
+      "parent_id": null,
+      "source": "local_fallback",
+      "metadata": {"group": "catalog"}
+    },
+    {
+      "category_id": "fulfillment-location",
+      "name": "Fulfillment Location",
+      "path": ["Fulfillment Location"],
+      "parent_id": null,
+      "source": "local_fallback",
+      "metadata": {"values": ["US", "UK", "EU", "China", "Vietnam"]}
+    },
+    {
+      "category_id": "brands",
+      "name": "Brands",
+      "path": ["Brands"],
+      "parent_id": null,
+      "source": "local_fallback",
+      "metadata": {
+        "values": [
+          "Gildan",
+          "Zuni",
+          "Comfort Colors",
+          "Next Level",
+          "Bella+Canvas",
+          "Rabbit Skin",
+          "Stanley Stella",
+          "Lane Seven",
+          "Independent"
+        ]
+      }
+    },
+    {
+      "category_id": "mens-clothing",
+      "name": "Men's Clothing",
+      "path": ["Men's Clothing"],
+      "parent_id": null,
+      "source": "local_fallback",
+      "metadata": {"subcategories": ["T-shirts", "Tank Tops", "Hawaii Shirts", "Hoodies", "Sweaters", "Sweatshirts", "Long Sleeves", "Sportswear", "Footwear"]}
+    },
+    {
+      "category_id": "womens-clothing",
+      "name": "Women's Clothing",
+      "path": ["Women's Clothing"],
+      "parent_id": null,
+      "source": "local_fallback",
+      "metadata": {"subcategories": ["T-shirts", "Tank Tops", "Hoodies", "Sweaters", "Sweatshirts", "Long Sleeves", "Bottoms", "Sportswear", "Footwear"]}
+    },
+    {
+      "category_id": "kids-clothing",
+      "name": "Kids' Clothing",
+      "path": ["Kids' Clothing"],
+      "parent_id": null,
+      "source": "local_fallback",
+      "metadata": {"subcategories": ["T-shirts", "Onesies", "Hoodies", "Sweaters", "Sweatshirts", "Hawaii Shirts", "Pajamas"]}
+    },
+    {
+      "category_id": "accessories",
+      "name": "Accessories",
+      "path": ["Accessories"],
+      "parent_id": null,
+      "source": "local_fallback",
+      "metadata": {"subcategories": ["Mugs", "Hats", "Keychains", "Tumblers", "Keffiyehs", "Phone Cases", "Neck Gaiters", "Face Masks", "Car Accessories", "Can Coolers", "Tote Bags"]}
+    },
+    {
+      "category_id": "home-living",
+      "name": "Home & Living",
+      "path": ["Home & Living"],
+      "parent_id": null,
+      "source": "local_fallback",
+      "metadata": {"subcategories": ["Pillows & Covers", "Posters", "Table Runners", "Rugs & Mats", "Bathroom", "Bedroom", "Blankets", "Towels", "Flags", "Quilts", "Tapestry", "Seasonal Decorations"]}
+    },
+    {
+      "category_id": "decoration",
+      "name": "Decoration",
+      "path": ["Decoration"],
+      "parent_id": null,
+      "source": "local_fallback",
+      "metadata": {"subcategories": ["Ornaments", "Seasonal Decorations"]}
+    },
+    {
+      "category_id": "shipping",
+      "name": "Shipping",
+      "path": ["Shipping"],
+      "parent_id": null,
+      "source": "local_fallback",
+      "metadata": {"methods": ["Economy", "Standard", "Express", "Priority Express"]}
+    }
+  ]
+}
