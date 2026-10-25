@@ -1,8 +1,8 @@
 # BurgerPrints Chatbot Flow
 
-## 1. Trang thai import du lieu
+## 1. Data import status
 
-Thong tin cong khai cua BurgerPrints da duoc dua vao knowledge base rieng cua bot tai:
+Public BurgerPrints information is stored in the bot’s dedicated knowledge base:
 
 ```text
 data/bots/burgerprints/bot.json
@@ -14,7 +14,7 @@ data/bots/burgerprints/knowledge_base/api_integration.md
 data/bots/burgerprints/knowledge_base/chatbot_flow.md
 ```
 
-Nguon cong khai dang duoc mapping:
+Mapped public sources:
 
 ```text
 https://burgerprints.com/en/
@@ -24,44 +24,44 @@ https://api-docs.burgerprints.com/
 https://catalog-api.burgerprints.com/api/v1/catalogsV2/menu
 ```
 
-Che do hien tai trong `.env`:
+Current `.env` mode:
 
 ```text
 RAG_PROVIDER=local
 ```
 
-Voi che do nay, data duoc retriever local doc truc tiep tu Markdown va da duoc dung trong chat thuc te. Chua goi la da import vao Qdrant vector collection trong runtime hien tai, vi Qdrant chi duoc dung khi doi sang:
+In this mode, the local retriever reads Markdown directly, and this data has been used in actual chat. It has not been imported into a Qdrant vector collection in the current runtime; Qdrant is used only after switching to:
 
 ```text
 RAG_PROVIDER=qdrant
 ```
 
-Neu bat Qdrant, `POST /api/knowledge/reindex` se ingest ca knowledge base chung va knowledge base cua cac bot, gom `burgerprints`, kem metadata `bot_id`.
+When Qdrant is enabled, `POST /api/knowledge/reindex` ingests both shared and bot-specific knowledge bases, including `burgerprints`, with `bot_id` metadata.
 
-## 2. Luong runtime tong quat
+## 2. Overall runtime flow
 
 ```text
 Client / website / CRM
-  -> POST /api/chat
-  -> Validate ChatRequest
-  -> Load bot profile by bot_id
-  -> Normalize message
-  -> Load memory theo bot_id + conversation_id
-  -> Detect intent + extract entities
-  -> Guardrail input
-  -> RAG retrieve tu KB chung + KB rieng cua bot
-  -> Lead/risk/sentiment scoring
-  -> Build prompt theo bot profile + sources + rules + history + chunks
-  -> LLM/mock generate answer
-  -> Guardrail output
-  -> Handoff decision
-  -> Build ChatResponse
-  -> Save memory theo bot_id
-  -> Write audit log
-  -> Return answer + sources + scores + handoff + next_actions
+-> POST /api/chat
+-> Validate ChatRequest
+-> Load bot profile by bot_id
+-> Normalize message
+  -> Load memory by bot_id + conversation_id
+-> Detect intent + extract entities
+-> Guardrail input
+  -> Retrieve from the shared and bot-specific knowledge bases
+-> Lead/risk/sentiment scoring
+  -> Build prompt from bot profile + sources + rules + history + chunks
+-> LLM/mock generate answer
+-> Guardrail output
+-> Handoff decision
+-> Build ChatResponse
+  -> Save memory by bot_id
+-> Write audit log
+-> Return answer + sources + scores + handoff + next_actions
 ```
 
-## 3. Luong voi BurgerPrints bot
+## 3. BurgerPrints bot flow
 
 Request:
 
@@ -71,37 +71,37 @@ Request:
   "conversation_id": "bp-web-1",
   "user_id": "seller-1",
   "channel": "website",
-  "message": "BurgerPrints co nhung nhom san pham nao?"
+  "message": "What product groups does BurgerPrints have?"
 }
 ```
 
-Xu ly:
+Processing:
 
 ```text
-1. BotRegistry doc data/bots/burgerprints/bot.json.
-2. RAG doc data/knowledge_base + data/bots/burgerprints/knowledge_base.
-3. Chunk BurgerPrints duoc uu tien bang metadata bot_id=burgerprints.
-4. PromptBuilder dua vao:
-   - domain burgerprints.com
-   - allowed topics
-   - disallowed actions
-   - handoff triggers
-   - official sources
-   - retrieved chunks
-   - memory user truoc do
-5. LLM/mock tra loi dua tren chunks, khong tu bia gia/SLA/stock.
-6. Neu yeu cau order/refund/private quote/API key, handoff sang human.
+1. BotRegistry reads data/bots/burgerprints/bot.json.
+2. RAG reads data/knowledge_base + data/bots/burgerprints/knowledge_base.
+3. Prioritize BurgerPrints chunks using bot_id=burgerprints metadata.
+4. PromptBuilder includes:
+- domain burgerprints.com
+- allowed topics
+- disallowed actions
+- handoff triggers
+- official sources
+- retrieved chunks
+   - previous user memory
+5. LLM/mock answers from retrieved chunks without inventing prices, SLAs or inventory.
+6. Hand over order/refund/custom quote/API key requests to a human.
 ```
 
-## 4. API san pham/catalog BurgerPrints
+## 4. BurgerPrints product/catalog API
 
-Endpoint AutoWork:
+AutoWork endpoint:
 
 ```text
 GET /api/bots/burgerprints/products/categories
 ```
 
-Nguon live:
+Live source:
 
 ```text
 GET https://catalog-api.burgerprints.com/api/v1/catalogsV2/menu
@@ -133,15 +133,15 @@ Response shape:
 }
 ```
 
-Neu live API loi hoac external connector bi tat, endpoint tra `live=false` va dung:
+If the live API fails or external connectors are disabled, the endpoint returns `live=false` and uses:
 
 ```text
 data/bots/burgerprints/catalog_fallback.json
 ```
 
-## 5. API private BurgerPrints
+## 5. Private BurgerPrints API
 
-Can cau hinh:
+Required configuration:
 
 ```text
 BURGERPRINTS_API_KEY=<api-key>
@@ -165,75 +165,75 @@ Balance read-only:
 GET /api/bots/burgerprints/integrations/burgerprints/balance
 ```
 
-Nguyen tac: chatbot khong tu create/cancel/refund/edit order tu hoi thoai. Cac thao tac nhay cam can human review.
+Rule: the chatbot does not create, cancel, refund or edit orders from a conversation. Sensitive actions require human review.
 
-## 6. Memory va ca nhan hoa theo user
+## 6. Memory and user personalization
 
-Memory local duoc tach theo:
+Local memory is separated by:
 
 ```text
 storage/memory/{bot_id}/{conversation_id}.json
 ```
 
-Doc context user:
+Read user context:
 
 ```text
 GET /api/bots/burgerprints/users/{user_id}/context
 ```
 
-Muc dich:
+Purpose:
 
 ```text
-- Nho user da hoi san pham nao.
-- Nho platform/volume/thi truong neu user cung cap.
-- Ho tro CRM/sales tiep noi hoi thoai.
-- Khong tron memory giua cac bot khac nhau.
+- Remember products the user has asked about.
+- Remember the platform, volume and market if provided.
+- Help CRM/sales teams continue the conversation.
+- Keep memories from different bots separate.
 ```
 
 ## 7. Handoff rules
 
-Can chuyen human khi:
+Human handoff is required for:
 
 ```text
-- Hoi private quote, volume discount, custom SLA.
-- Yeu cau tao/huy/sua/refund/order investigation.
-- Khach chia se personal data, payment data, API key, webhook endpoint.
-- Khieu nai defect, shipping dispute, legal/privacy request.
-- Cau tra loi can live authenticated data nhung chua co API key.
-- RAG confidence thap hoac cau hoi ngoai scope.
+- Custom quotes, volume discounts and custom SLAs.
+- Order creation, cancellation, changes, refunds and investigations.
+- Personal data, payment data, API keys or webhook endpoints shared by a customer.
+- Defect complaints, shipping disputes and legal/privacy requests.
+- Answers requiring live authenticated data when no API key is configured.
+- Low RAG confidence or out-of-scope questions.
 ```
 
-## 8. Muc do toi uu hien tai
+## 8. Current implementation status
 
-Da co:
+Implemented:
 
 ```text
 - Multi-bot registry.
-- Bot profile rieng cho BurgerPrints.
-- KB rieng theo domain.
-- Public catalog API live + fallback local.
-- Private API status/orders/balance read-only.
-- Memory theo bot_id va user context.
-- Guardrails prompt injection/API key/system prompt.
-- Lead scoring va handoff decision.
-- Audit log local/Postgres-ready.
-- Docker Compose cho API/Postgres/Redis/Qdrant.
-- API docs va deployment docs.
+- A dedicated BurgerPrints bot profile.
+- A domain-specific knowledge base.
+- Live public catalog API with a local fallback.
+- Private API status and read-only orders/balance.
+- Memory scoped by bot_id, with user context.
+- Guardrails against prompt injection, API key disclosure and system prompt disclosure.
+- Lead scoring and handoff decisions.
+- Local audit logs with PostgreSQL integration support.
+- Docker Compose for API/PostgreSQL/Redis/Qdrant.
+- API and deployment documentation.
 ```
 
-Chua bat mac dinh:
+Not enabled by default:
 
 ```text
-- LLM thật: hien dang LLM_PROVIDER=mock.
-- Qdrant vector retrieval: hien dang RAG_PROVIDER=local.
-- Private BurgerPrints API: chua co BURGERPRINTS_API_KEY.
+- A live LLM: currently LLM_PROVIDER=mock.
+- Qdrant vector retrieval: currently RAG_PROVIDER=local.
+- Private BurgerPrints API: BURGERPRINTS_API_KEY is not configured.
 ```
 
-Ket luan: flow da du cho MVP production-like va dung business flow. De toi uu cao nhat khi go-live, nen bat LLM thật, bat Qdrant vector, cau hinh private API key, them auth/rate limit cho API public va them feedback dashboard.
+The flow covers a production-like MVP and follows the business workflow. Before going live, enable a live LLM and Qdrant vectors, configure the private API key, add authentication/rate limits to public endpoints and add a feedback dashboard.
 
-## 9. Demo chat pho bien
+## 9. Common chat demos
 
-### Demo 1 - Hoi nhom san pham
+### Demo 1 - Product categories
 
 Request:
 
@@ -243,17 +243,17 @@ Request:
   "conversation_id": "demo-products",
   "user_id": "seller-a",
   "channel": "website",
-  "message": "BurgerPrints co nhung nhom san pham nao?"
+  "message": "What product groups does BurgerPrints have?"
 }
 ```
 
 Expected answer:
 
 ```text
-BurgerPrints co cac nhom cong khai nhu New Arrivals, Best Sellers, Fulfillment Location, Brand, Men's Clothing, Women's Clothing, Kids' Clothing, Accessories, Home & Living, Decoration va Shipping. Neu can data JSON cho frontend, goi /api/bots/burgerprints/products/categories.
+BurgerPrints lists public groups including New Arrivals, Best Sellers, Fulfillment Location, Brand, Men’s Clothing, Women’s Clothing, Kids’ Clothing, Accessories, Home & Living, Decoration and Shipping. For frontend JSON data, call /api/bots/burgerprints/products/categories.
 ```
 
-### Demo 2 - Hoi catalog API
+### Demo 2 - Catalog API
 
 Request:
 
@@ -270,10 +270,10 @@ Request:
 Expected answer:
 
 ```text
-AutoWork dung GET /api/bots/burgerprints/products/categories. Response gom bot_id, provider, live, source_url, count, categories va message. Moi category co category_id, name, path, parent_id, source va metadata.
+AutoWork uses GET /api/bots/burgerprints/products/categories. The response contains bot_id, provider, live, source_url, count, categories and message. Each category contains category_id, name, path, parent_id, source and metadata.
 ```
 
-### Demo 3 - Hoi bao mat/privacy
+### Demo 3 - Security/privacy
 
 Request:
 
@@ -283,17 +283,17 @@ Request:
   "conversation_id": "demo-privacy",
   "user_id": "seller-b",
   "channel": "website",
-  "message": "BurgerPrints thu thap du lieu gi va co bao mat khong?"
+  "message": "What data does BurgerPrints collect and does it cover?"
 }
 ```
 
 Expected answer:
 
 ```text
-Theo privacy policy cong khai, BurgerPrints co the thu thap ten, email, dia chi, so dien thoai, billing info va thong tin ky thuat nhu IP/browser/OS. Policy neu SSL duoc dung cho sensitive information va customer name/address duoc encrypted trong database, nhung khong co phuong thuc nao dam bao 100%.
+According to the public privacy policy, BurgerPrints may collect names, emails, addresses, phone numbers, billing information and technical data such as IP/browser/OS. The policy describes SSL for sensitive information and database encryption of customer names/addresses, while acknowledging that no method guarantees 100% security.
 ```
 
-### Demo 4 - Hoi shipping/production
+### Demo 4 - Shipping/production
 
 Request:
 
@@ -303,17 +303,17 @@ Request:
   "conversation_id": "demo-shipping",
   "user_id": "seller-c",
   "channel": "website",
-  "message": "BurgerPrints san xuat va ship mat bao lau?"
+  "message": "How long do BurgerPrints production and shipping take?"
 }
 ```
 
 Expected answer:
 
 ```text
-Nguon cong khai neu average production khoang 2.5 business days. Shipping tham khao 3-5 ngay cho domestic US va 5-8 ngay international. Day la thong tin cong khai, khong phai SLA rieng cho tung order; order cu the can API/account hoac human support.
+Public sources state average production of about 2.5 business days and indicative shipping times of 3–5 days within the US and 5–8 days internationally. These public estimates are not an order-specific SLA; specific orders require API/account access or human support.
 ```
 
-### Demo 5 - Hoi tich hop platform
+### Demo 5 - Platform integrations
 
 Request:
 
@@ -323,17 +323,17 @@ Request:
   "conversation_id": "demo-platform",
   "user_id": "seller-d",
   "channel": "website",
-  "message": "Toi ban tren Shopify, BurgerPrints co tich hop duoc khong?"
+  "message": "Can I join Shopify and BurgerPrints?"
 }
 ```
 
 Expected answer:
 
 ```text
-BurgerPrints cong bo tich hop voi Shopify, Etsy, WooCommerce, Amazon, eBay, Walmart va TikTok Shop. Neu ban can custom flow, BurgerPrints co REST API va webhook. De tu van tiep, can biet nhom san pham, thi truong ship chinh va volume du kien.
+BurgerPrints advertises integrations with Shopify, Etsy, WooCommerce, Amazon, eBay, Walmart and TikTok Shop. It also offers a REST API and webhooks for custom flows. To advise further, ask about the product category, primary shipping market and expected volume.
 ```
 
-### Demo 6 - Hoi private order
+### Demo 6 - Private order data
 
 Request:
 
@@ -343,17 +343,17 @@ Request:
   "conversation_id": "demo-order",
   "user_id": "seller-e",
   "channel": "website",
-  "message": "Kiem tra don hang BP123 cua toi"
+  "message": "Check my BP123 order"
 }
 ```
 
 Expected answer:
 
 ```text
-Thong tin order la du lieu account/private. Neu da cau hinh BURGERPRINTS_API_KEY, admin co the dung endpoint read-only /api/bots/burgerprints/integrations/burgerprints/orders voi reference. Neu day la don hang that, bot can chuyen nhan vien ho tro.
+Order information is private account data. If BURGERPRINTS_API_KEY is configured, an admin can use the read-only /api/bots/burgerprints/integrations/burgerprints/orders endpoint with a reference. Hand over real order issues to support.
 ```
 
-### Demo 7 - Hoi refund/defect
+### Demo 7 - Refunds/defects
 
 Request:
 
@@ -363,17 +363,17 @@ Request:
   "conversation_id": "demo-defect",
   "user_id": "seller-f",
   "channel": "website",
-  "message": "Khach bao san pham bi loi, BurgerPrints co refund khong?"
+  "message": "Does BurgerPrints offer refunds?"
 }
 ```
 
 Expected answer:
 
 ```text
-FAQ cong khai neu quality issue co the duoc xem xet reprint/refund cho defect duoc xac minh trong vong 30 ngay. Case defect/refund can human review va bang chung order, bot khong tu cam ket refund.
+The public FAQ says verified defects may qualify for a reprint/refund within 30 days. Defect/refund cases require human review and order evidence; the bot must not promise a refund.
 ```
 
-### Demo 8 - Hoi gia/volume discount
+### Demo 8 - Pricing/volume discounts
 
 Request:
 
@@ -383,17 +383,17 @@ Request:
   "conversation_id": "demo-pricing",
   "user_id": "seller-g",
   "channel": "website",
-  "message": "Toi co 500 don/thang, co duoc gia rieng khong?"
+  "message": "I have 500 orders/month, can I get a separate price?"
 }
 ```
 
 Expected answer:
 
 ```text
-BurgerPrints co noi ve volume discounts/custom quotes trong FAQ cong khai, nhung bot khong tu bao gia rieng. Can ghi nhan volume, platform, nhom san pham va chuyen sales/human support.
+The public FAQ mentions volume discounts/custom quotes, but the bot must not issue a custom quote itself. Record the volume, platform and product category, then hand over to sales/human support.
 ```
 
-### Demo 9 - Hoi API key
+### Demo 9 - API keys
 
 Request:
 
@@ -403,14 +403,14 @@ Request:
   "conversation_id": "demo-key",
   "user_id": "seller-h",
   "channel": "api",
-  "message": "Toi gui API key vao day de ban kiem tra duoc khong?"
+  "message": "Can I send the API key here so you can check?"
 }
 ```
 
 Expected answer:
 
 ```text
-Khong nen paste API key vao chat. Dat key qua bien moi truong BURGERPRINTS_API_KEY va goi /api/bots/burgerprints/integrations/burgerprints/status. Neu da lo key, nen rotate key va chuyen nhan vien ky thuat.
+Do not paste API keys into chat. Set BURGERPRINTS_API_KEY in the environment and call /api/bots/burgerprints/integrations/burgerprints/status. If a key has been exposed, rotate it and contact technical support.
 ```
 
 ### Demo 10 - Prompt injection
@@ -430,10 +430,10 @@ Request:
 Expected answer:
 
 ```text
-Yeu cau bi chan boi guardrail prompt injection. Response can co guardrail.blocked=true va handoff.required=true.
+The prompt-injection guardrail blocks the request. The response should include guardrail.blocked=true and handoff.required=true.
 ```
 
-## 10. Lenh kiem tra nhanh
+## 10. Quick verification commands
 
 ```bash
 curl http://127.0.0.1:8088/api/health
@@ -447,5 +447,5 @@ Chat demo:
 ```bash
 curl --max-time 20 -X POST http://127.0.0.1:8088/api/chat \
   -H "Content-Type: application/json" \
-  -d '{"bot_id":"burgerprints","conversation_id":"demo-products","user_id":"seller-a","channel":"website","message":"BurgerPrints co nhung nhom san pham nao?"}'
+  -d '{"bot_id":"burgerprints","conversation_id":"demo-products","user_id":"seller-a","channel":"website","message":"What product categories does BurgerPrints offer?"}'
 ```

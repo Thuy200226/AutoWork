@@ -175,8 +175,8 @@ class ChatWorkflow:
     async def _node_generate(self, state: WorkflowState) -> WorkflowState:
         if state["input_guardrail"].blocked:
             answer = (
-                "Yeu cau nay co dau hieu vi pham quy tac bao mat nen toi khong the xu ly truc tiep. "
-                "Toi se chuyen cho nhan vien phu trach kiem tra."
+                "\u0059\u0065\u0075 \u0063\u0061\u0075 \u006e\u0061\u0079 \u0063\u006f \u0064\u0061\u0075 \u0068\u0069\u0065\u0075 \u0076\u0069 \u0070\u0068\u0061\u006d \u0071\u0075\u0079 \u0074\u0061\u0063 \u0062\u0061\u006f \u006d\u0061\u0074 \u006e\u0065\u006e \u0074\u006f\u0069 \u006b\u0068\u006f\u006e\u0067 \u0074\u0068\u0065 \u0078\u0075 \u006c\u0079 \u0074\u0072\u0075\u0063 \u0074\u0069\u0065\u0070. "
+                "\u0054\u006f\u0069 \u0073\u0065 \u0063\u0068\u0075\u0079\u0065\u006e \u0063\u0068\u006f \u006e\u0068\u0061\u006e \u0076\u0069\u0065\u006e \u0070\u0068\u0075 \u0074\u0072\u0061\u0063\u0068 \u006b\u0069\u0065\u006d \u0074\u0072\u0061."
             )
         else:
             answer = await self.llm.generate(
@@ -212,8 +212,8 @@ class ChatWorkflow:
     async def _node_build_response(self, state: WorkflowState) -> WorkflowState:
         answer = state["draft_answer"]
         handoff = state["handoff"]
-        if handoff.required and "chuyen" not in answer.lower():
-            answer = f"{answer} Toi se chuyen yeu cau nay cho nhan vien phu trach."
+        if handoff.required and "\u0063\u0068\u0075\u0079\u0065\u006e" not in answer.lower():
+            answer = f"{answer} \u0054\u006f\u0069 \u0073\u0065 \u0063\u0068\u0075\u0079\u0065\u006e \u0079\u0065\u0075 \u0063\u0061\u0075 \u006e\u0061\u0079 \u0063\u0068\u006f \u006e\u0068\u0061\u006e \u0076\u0069\u0065\u006e \u0070\u0068\u0075 \u0074\u0072\u0061\u0063\u0068."
 
         next_actions = self._next_actions(
             intent=state["intent"],

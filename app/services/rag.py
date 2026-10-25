@@ -315,20 +315,20 @@ class RAGService:
     def _tokens(value: str) -> set[str]:
         return {
             token
-            for token in re.findall(r"[\wÀ-ỹ]+", value.lower())
+            for token in re.findall('[\\w\xc0-\u1ef9]+', value.lower())
             if len(token) >= 2
             and token
             not in {
-                "toi",
-                "ban",
-                "cho",
+                "\u0074\u006f\u0069",
+                "\u0062\u0061\u006e",
+                "\u0063\u0068\u006f",
                 "can",
                 "the",
                 "and",
                 "with",
-                "mot",
-                "cac",
-                "nhung",
+                "\u006d\u006f\u0074",
+                "\u0063\u0061\u0063",
+                "\u006e\u0068\u0075\u006e\u0067",
                 "this",
                 "that",
                 "are",
@@ -341,41 +341,41 @@ class RAGService:
         lowered = value.lower()
         intents: list[str] = []
         mapping = {
-            "pricing": ("gia", "bao gia", "khuyen mai", "chi phi", "price", "discount"),
+            "pricing": ("\u0067\u0069\u0061", "\u0062\u0061\u006f \u0067\u0069\u0061", "\u006b\u0068\u0075\u0079\u0065\u006e \u006d\u0061\u0069", "\u0063\u0068\u0069 \u0070\u0068\u0069", "price", "discount"),
             "policy": (
-                "chinh sach",
-                "bao hanh",
-                "hoan tien",
-                "dieu khoan",
+                "\u0063\u0068\u0069\u006e\u0068 \u0073\u0061\u0063\u0068",
+                "\u0062\u0061\u006f \u0068\u0061\u006e\u0068",
+                "\u0068\u006f\u0061\u006e \u0074\u0069\u0065\u006e",
+                "\u0064\u0069\u0065\u0075 \u006b\u0068\u006f\u0061\u006e",
                 "privacy",
                 "policy",
                 "refund",
                 "gdpr",
             ),
-            "complaint": ("khieu nai", "phan nan", "buc xuc", "complaint", "defect"),
+            "complaint": ("\u006b\u0068\u0069\u0065\u0075 \u006e\u0061\u0069", "\u0070\u0068\u0061\u006e \u006e\u0061\u006e", "\u0062\u0075\u0063 \u0078\u0075\u0063", "complaint", "defect"),
             "order_support": (
-                "don hang",
+                "\u0064\u006f\u006e \u0068\u0061\u006e\u0067",
                 "shipping",
                 "ship",
                 "tracking",
                 "fulfillment",
                 "cancel",
                 "order",
-                "san xuat",
+                "\u0073\u0061\u006e \u0078\u0075\u0061\u0074",
                 "production",
-                "giao hang",
+                "\u0067\u0069\u0061\u006f \u0068\u0061\u006e\u0067",
             ),
             "product_consulting": (
-                "tu van",
-                "san pham",
-                "goi",
+                "\u0074\u0075 \u0076\u0061\u006e",
+                "\u0073\u0061\u006e \u0070\u0068\u0061\u006d",
+                "\u0067\u006f\u0069",
                 "demo",
                 "catalog",
                 "apparel",
                 "mug",
                 "poster",
             ),
-            "human_request": ("nhan vien", "nguoi that", "handoff", "support"),
+            "human_request": ("\u006e\u0068\u0061\u006e \u0076\u0069\u0065\u006e", "\u006e\u0067\u0075\u006f\u0069 \u0074\u0068\u0061\u0074", "handoff", "support"),
         }
         for intent, keywords in mapping.items():
             if any(keyword in lowered for keyword in keywords):

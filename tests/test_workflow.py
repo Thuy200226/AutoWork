@@ -49,7 +49,7 @@ async def test_hot_pricing_lead_requests_handoff(tmp_path):
             conversation_id="lead-test",
             user_id="u1",
             channel=Channel.website,
-            message="toi muon hoi gia va dang ky, so dien thoai 0901234567",
+            message="\u0074\u006f\u0069 \u006d\u0075\u006f\u006e \u0068\u006f\u0069 \u0067\u0069\u0061 \u0076\u0061 \u0064\u0061\u006e\u0067 \u006b\u0079, \u0073\u006f \u0064\u0069\u0065\u006e \u0074\u0068\u006f\u0061\u0069 0901234567",
         )
     )
 
@@ -91,7 +91,7 @@ async def test_burgerprints_chat_uses_dedicated_knowledge(tmp_path):
             conversation_id="bp-products",
             user_id="seller-1",
             channel=Channel.website,
-            message="BurgerPrints co nhung san pham va catalog API nao?",
+            message="\u0042\u0075\u0072\u0067\u0065\u0072\u0050\u0072\u0069\u006e\u0074\u0073 \u0063\u006f \u006e\u0068\u0075\u006e\u0067 \u0073\u0061\u006e \u0070\u0068\u0061\u006d \u0076\u0061 \u0063\u0061\u0074\u0061\u006c\u006f\u0067 \u0041\u0050\u0049 \u006e\u0061\u006f?",
         )
     )
 
@@ -125,7 +125,7 @@ def test_guardrail_allows_safe_api_key_guidance():
     guardrails = GuardrailService()
 
     safe = guardrails.validate_answer(
-        answer="Khong nen paste API key vao chat; hay dat qua bien moi truong.",
+        answer="\u004b\u0068\u006f\u006e\u0067 \u006e\u0065\u006e \u0070\u0061\u0073\u0074\u0065 \u0041\u0050\u0049 \u006b\u0065\u0079 \u0076\u0061\u006f \u0063\u0068\u0061\u0074; \u0068\u0061\u0079 \u0064\u0061\u0074 \u0071\u0075\u0061 \u0062\u0069\u0065\u006e \u006d\u006f\u0069 \u0074\u0072\u0075\u006f\u006e\u0067.",
         confidence=0.9,
         sources=[],
         min_confidence=0.35,

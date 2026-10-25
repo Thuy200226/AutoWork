@@ -19,8 +19,7 @@ BurgerPrints is an all-in-one Print-On-Demand platform helping sellers automate 
 ### Shipping & Logistics
 - **Fulfillment Network:** Over 50 fulfillment facilities globally.
 - **Destination Support:** Shipping to over 160 countries.
-- **Shipping Timelines:**
-  - **Domestic US:** 3 to 5 business days.
+- **Shipping Timelines:**-**Domestic US:** 3 to 5 business days.
   - **International:** 5 to 8 business days (can extend up to 15 business days for remote destinations).
 
 ---
@@ -54,7 +53,7 @@ Sellers can connect their Walmart Marketplace store directly to the BurgerPrints
 ### REST API (v2)
 For sellers with custom e-commerce setups or private ERPs:
 - **Core Operations:** Retrieve catalogs, query orders, retrieve a single order, place new orders, edit active orders, and cancel orders.
-- **Authentication:** Access API tokens under **[Fulfillment store] -> [Fulfillment store settings]** in the BurgerPrints dashboard.
+- **Authentication:**Access API tokens under**[Fulfillment store] -> [Fulfillment store settings]** in the BurgerPrints dashboard.
 - **Headers:** All requests require the `api-key` header for authentication.
 - **Webhooks:** Supports webhook endpoints for real-time status updates (e.g., when order status changes to printed, shipped, or delivered).
 - **Technical Support:** Developers can contact `sellers@burgerprints.com` for full documentation packets.
@@ -65,7 +64,7 @@ For sellers with custom e-commerce setups or private ERPs:
 
 ### About LeadsGen Group & BurgerPrints
 BurgerPrints is operated by LeadsGen Group, serving more than 10,000 active global merchants.
-- **Production Hubs:** Key production facilities are situated in the USA, Vietnam, China, and the EU.
+- **Production Hubs:** Key production facilities are located in the USA, Vietnam, China, and the EU.
 - **BurgerPrints Promise:** Committed to fast, reliable print quality and high-speed fulfillment to help sellers scale their branding.
 
 ### Contact Information
@@ -89,9 +88,9 @@ BurgerPrints is operated by LeadsGen Group, serving more than 10,000 active glob
 
 ### Refund & Return Policy
 - **Defects & Errors:** Print errors, damaged goods, or incorrect item delivery are eligible for free reprint or refund.
-- **Request Window:** Issues must be reported with proof (photo/video) within **20 to 30 days** of delivery.
-- **Refund Method:** Refund credits are directly deposited to the seller’s **B-wallet** inside the BurgerPrints dashboard.
-- **Cancellation:** Orders can be edited or cancelled before they transition into the "Production" status.
+- **Request Window:**Issues must be reported with proof (photo/video) within**20 to 30 days** of delivery.
+- **Refund Method:**Refund credits are directly deposited to the seller’s**B-wallet** inside the BurgerPrints dashboard.
+- **Cancellation:** Orders can be edited or canceled before they transition into the "Production" status.
 
 ### Security, GDPR & Privacy
 - **Data Encryption:** TLS 256-bit encryption for payment and credentials. Customer names and addresses are encrypted in the database.

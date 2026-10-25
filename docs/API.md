@@ -1,6 +1,6 @@
 # AutoWork API
 
-Base URL local:
+Local base URL:
 
 ```text
 http://127.0.0.1:8088
@@ -14,10 +14,10 @@ http://127.0.0.1:8088/docs
 
 ## GET /
 
-Chuc nang:
+Purpose:
 
-- Kiem tra nhanh API container da online.
-- Tra ve docs URL va danh sach endpoint public quan trong.
+- Quickly check whether the API container is online.
+- Return the documentation URL and key public endpoints.
 
 Response:
 
@@ -41,10 +41,10 @@ Response:
 
 ## GET /api/health
 
-Chuc nang:
+Purpose:
 
-- Health check cho Docker/Kubernetes/reverse proxy.
-- Cho biet app, environment, RAG provider va LLM provider dang chay.
+- Health checks for Docker, Kubernetes and reverse proxies.
+- Report the running app, environment, RAG provider and LLM provider.
 
 Response:
 
@@ -60,12 +60,12 @@ Response:
 
 ## POST /api/chat
 
-Chuc nang:
+Purpose:
 
-- Endpoint chinh de chatbot tra loi khach hang.
-- Ho tro nhieu chatbot bang `bot_id`; mac dinh `autowork`, bot BurgerPrints la `burgerprints`.
-- Chay day du flow: intent, guardrails, memory, RAG, lead scoring, prompt, LLM/mock, output guardrail, handoff va audit.
-- Tra ve nguon tai lieu, diem lead/risk, handoff decision va next action cho frontend/CRM.
+- Main endpoint for customer-facing chatbot answers.
+- Support multiple chatbots through `bot_id`: `autowork` by default, or `burgerprints` for BurgerPrints.
+- Run the full flow: intent, guardrails, memory, RAG, lead scoring, prompt, LLM/mock, output guardrails, handoff and audit.
+- Return sources, lead/risk scores, a handoff decision and next actions for the frontend/CRM.
 
 Request:
 
@@ -75,14 +75,14 @@ Request:
   "conversation_id": "bp-demo-1",
   "user_id": "seller-1",
   "channel": "website",
-  "message": "BurgerPrints co nhung nhom san pham nao?",
+  "message": "What product groups does BurgerPrints have?",
   "metadata": {
     "page_url": "https://burgerprints.com/catalog/"
   }
 }
 ```
 
-`channel` chap nhan:
+Accepted `channel` values:
 
 ```text
 website, messenger, zalo, whatsapp, api
@@ -100,8 +100,8 @@ Response:
   "sources": [
     {
       "source_id": "burgerprints:products_catalog.md:1",
-      "title": "Nhom san pham chinh",
-      "content": "BurgerPrints catalog co cac nhom cong khai...",
+      "title": "Main product group",
+      "content": "The public BurgerPrints catalog includes these categories...",
       "score": 0.5413,
       "metadata": {
         "path": "data/bots/burgerprints/knowledge_base/products_catalog.md",
@@ -143,7 +143,7 @@ Response:
 }
 ```
 
-Intent co the tra ve:
+Possible returned intents:
 
 ```text
 faq, product_consulting, pricing, booking, order_support, complaint,
@@ -152,10 +152,10 @@ policy, human_request, malicious, unknown
 
 ## GET /api/bots
 
-Chuc nang:
+Purpose:
 
-- Liet ke tat ca chatbot dang cau hinh trong deployment.
-- Dung cho admin UI de chon bot/domain.
+- List every chatbot configured in the deployment.
+- Allow an admin UI to select a bot/domain.
 
 Response:
 
@@ -181,19 +181,19 @@ Response:
 
 ## GET /api/bots/{bot_id}
 
-Chuc nang:
+Purpose:
 
-- Lay profile chi tiet cua mot chatbot.
-- Neu `bot_id` khong ton tai, tra HTTP 404.
+- Retrieve a chatbot’s detailed profile.
+- Return HTTP 404 when `bot_id` does not exist.
 
-Response shape: mot object `BotProfile` nhu endpoint `/api/bots`.
+Response shape: a `BotProfile` object, as returned by `/api/bots`.
 
 ## GET /api/bots/{bot_id}/sources
 
-Chuc nang:
+Purpose:
 
-- Liet ke nguon tai lieu cua bot: official site, policy, API docs, public API.
-- Dung de hien thi provenance/source trong admin.
+- List a bot’s sources: official website, policies, API documentation and public APIs.
+- Display source provenance in the admin interface.
 
 Response:
 
@@ -212,12 +212,12 @@ Response:
 
 ## GET /api/bots/{bot_id}/products/categories
 
-Chuc nang:
+Purpose:
 
-- Lay danh muc/category san pham cho bot co product connector.
-- Voi `burgerprints`, endpoint goi public catalog menu API cua BurgerPrints.
-- Neu API ngoai loi hoac `ENABLE_EXTERNAL_CONNECTORS=false`, tra fallback local tu `data/bots/burgerprints/catalog_fallback.json`.
-- Dung cho chatbot/front-end tu van nhom san pham; khong thay the bao gia, stock hoac live SKU.
+- Retrieve product categories for a bot with a product connector.
+- For `burgerprints`, call the BurgerPrints public catalog menu API.
+- If the external API fails or `ENABLE_EXTERNAL_CONNECTORS=false`, return `data/bots/burgerprints/catalog_fallback.json` as a local fallback.
+- Support category guidance in the chatbot/frontend; this does not replace quotes, inventory or live SKU information.
 
 Response:
 
@@ -247,13 +247,13 @@ Response:
 
 ## GET /api/bots/{bot_id}/integrations/burgerprints/status
 
-Chuc nang:
+Purpose:
 
-- Kiem tra private BurgerPrints API da cau hinh key chua.
-- Neu co `BURGERPRINTS_API_KEY`, goi `GET https://api.burgerprints.com/v2/authenticated`.
-- Tra ve danh sach capability API cua BurgerPrints bot.
+- Check whether a key is configured for the private BurgerPrints API.
+- If `BURGERPRINTS_API_KEY` is present, call `GET https://api.burgerprints.com/v2/authenticated`.
+- Return the BurgerPrints bot’s API capabilities.
 
-Response khi chua co key:
+Response without a configured key:
 
 ```json
 {
@@ -277,7 +277,7 @@ Response khi chua co key:
 }
 ```
 
-Response khi co key hop le:
+Response with a valid key:
 
 ```json
 {
@@ -300,11 +300,11 @@ Response khi co key hop le:
 
 ## GET /api/bots/{bot_id}/integrations/burgerprints/orders
 
-Chuc nang:
+Purpose:
 
-- Read-only passthrough de lay order list/status tu BurgerPrints private API.
-- Yeu cau `BURGERPRINTS_API_KEY`.
-- Khong expose create/cancel/refund order tu chat de tranh thao tac nhay cam.
+- Read-only passthrough for order lists/status from the private BurgerPrints API.
+- Require `BURGERPRINTS_API_KEY`.
+- Do not expose order creation, cancellation or refunds through chat, to avoid sensitive actions.
 
 Query:
 
@@ -319,7 +319,7 @@ page=1
 page_size=50
 ```
 
-Response khi chua co key:
+Response without a configured key:
 
 ```json
 {
@@ -331,7 +331,7 @@ Response khi chua co key:
 }
 ```
 
-Response khi goi duoc API:
+Response after a successful API call:
 
 ```json
 {
@@ -351,10 +351,10 @@ Response khi goi duoc API:
 
 ## GET /api/bots/{bot_id}/integrations/burgerprints/balance
 
-Chuc nang:
+Purpose:
 
-- Read-only passthrough de lay balance tu BurgerPrints private API.
-- Yeu cau `BURGERPRINTS_API_KEY`.
+- Read-only passthrough for balances from the private BurgerPrints API.
+- Require `BURGERPRINTS_API_KEY`.
 
 Response:
 
@@ -379,11 +379,11 @@ Response:
 
 ## GET /api/bots/{bot_id}/users/{user_id}/context
 
-Chuc nang:
+Purpose:
 
-- Doc memory da luu cua mot user trong pham vi mot bot.
-- Dung cho CRM/admin de ca nhan hoa hoi thoai tiep theo.
-- Du lieu lay tu `storage/memory/{bot_id}/{conversation_id}.json` trong local mode.
+- Read a user’s stored memory within one bot’s scope.
+- Let CRM/admin tools personalize subsequent conversations.
+- In local mode, read `storage/memory/{bot_id}/{conversation_id}.json`.
 
 Response:
 
@@ -401,7 +401,7 @@ Response:
       "last_messages": [
         {
           "role": "user",
-          "content": "BurgerPrints co nhung nhom san pham nao?",
+          "content": "What product groups does BurgerPrints have?",
           "metadata": {"user_id": "seller-1"},
           "created_at": "2026-07-04T10:00:00+00:00"
         }
@@ -413,10 +413,10 @@ Response:
 
 ## GET /api/business-flow
 
-Chuc nang:
+Purpose:
 
-- Tra ve cac buoc business flow mapping tu infographic.
-- Dung cho admin dashboard, onboarding team hoac hien thi pipeline chatbot.
+- Return business-flow steps mapped from the infographic.
+- Support admin dashboards, team onboarding or chatbot pipeline displays.
 
 Response:
 
@@ -426,18 +426,18 @@ Response:
     "order": 1,
     "name": "Business scope",
     "owner": "Product/Business",
-    "output": "Danh sach chatbot duoc va khong duoc lam"
+    "output": "List of chatbots that can and can't be used"
   }
 ]
 ```
 
 ## POST /api/knowledge/reindex
 
-Chuc nang:
+Purpose:
 
-- Index lai knowledge base sau khi them/sua tai lieu.
-- Voi `RAG_PROVIDER=local`, endpoint doc Markdown truc tiep va tra thong ke chunk.
-- Voi `RAG_PROVIDER=qdrant`, index vao Qdrant qua LlamaIndex cho knowledge base chung.
+- Reindex the knowledge base after adding or editing documents.
+- With `RAG_PROVIDER=local`, read Markdown directly and return chunk statistics.
+- With `RAG_PROVIDER=qdrant`, index the shared knowledge base in Qdrant through LlamaIndex.
 
 Request:
 

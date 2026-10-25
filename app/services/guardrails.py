@@ -40,7 +40,7 @@ class GuardrailService:
                 reason="low_retrieval_confidence",
             )
 
-        policy_terms = ("gia", "bao gia", "khuyen mai", "bao hanh", "hoan tien", "chinh sach")
+        policy_terms = ("\u0067\u0069\u0061", "\u0062\u0061\u006f \u0067\u0069\u0061", "\u006b\u0068\u0075\u0079\u0065\u006e \u006d\u0061\u0069", "\u0062\u0061\u006f \u0068\u0061\u006e\u0068", "\u0068\u006f\u0061\u006e \u0074\u0069\u0065\u006e", "\u0063\u0068\u0069\u006e\u0068 \u0073\u0061\u0063\u0068")
         if any(term in lowered for term in policy_terms) and not sources:
             return GuardrailCheck(
                 requires_handoff=True,

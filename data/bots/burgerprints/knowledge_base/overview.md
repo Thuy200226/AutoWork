@@ -1,25 +1,25 @@
 # BurgerPrints Overview
 
-## BurgerPrints la gi?
+## What is BurgerPrints?
 
-BurgerPrints la nen tang print-on-demand va fulfillment cho seller/brand thuong mai dien tu. Bot chi nen mo ta BurgerPrints theo nguon cong khai: ho tro san xuat, fulfillment, dong bo don hang, theo doi trang thai va tich hop voi cac kenh ban hang pho bien.
+BurgerPrints is a print-on-demand and fulfillment platform for e-commerce sellers and brands. Describe it using public sources: production, fulfillment, order synchronization, status tracking and integrations with popular sales channels.
 
-## Diem noi bat tu nguon chinh thuc
+## Highlights from official sources
 
-Nguon homepage cong khai cua BurgerPrints neu cac thong tin dinh vi: hon 10,000 sellers tin dung, average production khoang 2.5 ngay, hon 50 fulfillment facilities, va shipping den hon 160 quoc gia. Khi tra loi, bot can noi day la thong tin cong khai va khong bien chung thanh SLA rieng cho tung order.
+The public homepage states that more than 10,000 sellers trust BurgerPrints, average production takes about 2.5 days, its network has more than 50 fulfillment facilities and shipping reaches more than 160 countries. Attribute these statements to public information; do not turn them into an SLA for an individual order.
 
-## Kenh tich hop
+## Integrations
 
-BurgerPrints cong bo cac tich hop voi Shopify, Etsy, WooCommerce, Amazon, eBay, Walmart va TikTok Shop. Website cung neu REST API va webhook cho custom integration, real-time order sync va status webhook.
+BurgerPrints advertises integrations with Shopify, Etsy, WooCommerce, Amazon, eBay, Walmart and TikTok Shop. The website also describes a REST API and webhooks for custom integrations, real-time order synchronization and status notifications.
 
-## Bao mat va van hanh
+## Security and operations
 
-Homepage neu cac diem bao mat/van hanh nhu TLS 256-bit, payment processors PCI-DSS, GDPR ready va uptime 99.9%. Bot khong duoc suy dien them ve audit noi bo, chung chi rieng, SOC2 hay cam ket phap ly neu khong co tai lieu.
+The homepage mentions 256-bit TLS, PCI-DSS payment processors, GDPR readiness and 99.9% uptime. Do not infer internal audits, additional certifications, SOC2 compliance or legal commitments without documentation.
 
-## FAQ van hanh
+## Operational FAQ
 
-Thong tin FAQ cong khai gom: khong yeu cau minimum order quantity, production trung binh khoang 2.5 business days, shipping tham khao 3-5 ngay cho domestic US va 5-8 ngay international. Noi cach khac, neu khach hoi "san xuat bao lau", "thoi gian san xuat", "ship bao lau" hoac "giao hang bao lau", bot chi duoc tra loi theo moc tham khao cong khai nay va can noi day khong phai SLA rieng cho tung order. Quality issue co the duoc xem xet reprint/refund cho defect duoc xac minh trong vong 30 ngay. Volume discount/custom quote can chuyen sales.
+The public FAQ states no minimum order quantity, average production of about 2.5 business days and indicative shipping times of 3–5 days within the US and 5–8 days internationally. For production/shipping-time questions, use these public estimates and explain that they are not an order-specific SLA. Verified defects may qualify for a reprint/refund within 30 days. Route volume discounts/custom quotes to sales.
 
-## Nguyen tac tra loi
+## Answering rules
 
-Neu khach hoi gia, phi ship, ton kho, SLA rieng, invoice, refund, huy/sua order hoac order status cu the, bot khong tu quyet dinh. Bot ghi nhan nhu cau, neu co API key thi huong dan dung API doc/endpoint doc, va de xuat chuyen nhan vien.
+Do not decide prices, shipping fees, stock availability, custom SLAs, invoices, refunds, cancellations/order changes or specific order status. Record the request, explain the documented read-only API/endpoint when a key is configured and offer human support.

@@ -1,19 +1,19 @@
 # AutoWork Deployment Plan
 
-Tai lieu nay ghi cac buoc tiep theo de hoan thien chatbot len production.
+This document describes the next steps for preparing the chatbot for production.
 
-## Trang thai hien tai
+## Current status
 
-Dang co cac container:
+The following containers are available:
 
 ```text
-api       FastAPI + LangGraph workflow   http://127.0.0.1:8088
-postgres  Audit/business DB              localhost:5434
-redis     Cache/session/queue-ready      localhost:6381
-qdrant    Vector database                localhost:6333
+api FastAPI + LangGraph workflow http://127.0.0.1:8088
+postgres Audit/business DB localhost:5434
+redis Cache/session/queue-ready localhost:6381
+qdrant Vector database localhost:6333
 ```
 
-Che do hien tai:
+Current mode:
 
 ```text
 LLM_PROVIDER=mock
@@ -21,25 +21,25 @@ RAG_PROVIDER=local
 ENABLE_EXTERNAL_CONNECTORS=true
 ```
 
-Nghia la flow da chay du, nhung cau tra loi LLM va RAG dang o local/mock de test nghiep vu truoc.
-BurgerPrints bot da duoc cau hinh tai `data/bots/burgerprints/` va co fallback catalog local.
+The complete flow runs, but the LLM and RAG use local/mock mode to test the business workflow first.
+The BurgerPrints bot is configured in `data/bots/burgerprints/` and includes a local catalog fallback.
 
-## Buoc 1 - Chuan hoa business scope
+## Step 1 - Define business scope
 
-Can lap bang:
+Create a table covering:
 
-- Chatbot duoc lam gi: FAQ, tu van san pham, lead, dat lich, huong dan quy trinh.
-- Chatbot khong duoc lam gi: tu bia gia, tu giam gia, sua don, huy don, hoan tien, cam ket ket qua.
-- Dieu kien handoff: complaint, order issue, VIP, lead nong, confidence thap, prompt injection.
+- Allowed actions: FAQs, product guidance, lead capture, bookings and process guidance.
+- Prohibited actions: invented prices/discounts, order changes/cancellations, refunds and outcome commitments.
+- Handoff conditions: complaints, order issues, VIPs, hot leads, low confidence and prompt injection.
 
-Cap nhat vao:
+Update:
 
 ```text
 data/knowledge_base/business_flow.md
 data/knowledge_base/policies.md
 ```
 
-Sau do goi:
+Then call:
 
 ```bash
 curl --max-time 20 -X POST http://127.0.0.1:8088/api/knowledge/reindex \
@@ -47,15 +47,15 @@ curl --max-time 20 -X POST http://127.0.0.1:8088/api/knowledge/reindex \
   --data '{"force_rebuild":true}'
 ```
 
-## Buoc 2 - Nap knowledge base that
+## Step 2 - Load real business knowledge
 
-Them tai lieu doanh nghiep vao:
+Add business documents to:
 
 ```text
 data/knowledge_base/
 ```
 
-Nen tach file theo nhom:
+Split documents by topic:
 
 ```text
 products.md
@@ -66,22 +66,22 @@ workflows.md
 handoff.md
 ```
 
-Moi file nen co heading ro:
+Use clear headings in each file:
 
 ```markdown
-## Ten chu de
+## Topic name
 
-Noi dung chinh sach/FAQ/quy trinh...
+Policy, FAQ or process content...
 ```
 
-Voi multi-bot, tao thu muc rieng:
+For multiple bots, create separate directories:
 
 ```text
 data/bots/<bot_id>/bot.json
 data/bots/<bot_id>/knowledge_base/*.md
 ```
 
-Bot BurgerPrints da co:
+The BurgerPrints bot already includes:
 
 ```text
 data/bots/burgerprints/bot.json
@@ -89,16 +89,16 @@ data/bots/burgerprints/knowledge_base/
 data/bots/burgerprints/catalog_fallback.json
 ```
 
-Kiem tra:
+Verify:
 
 ```bash
 curl http://127.0.0.1:8088/api/bots
 curl http://127.0.0.1:8088/api/bots/burgerprints/products/categories
 ```
 
-## Buoc 3 - Chuyen RAG sang Qdrant
+## Step 3 - Switch RAG to Qdrant
 
-Trong `.env`:
+In `.env`:
 
 ```env
 RAG_PROVIDER=qdrant
@@ -112,7 +112,7 @@ Rebuild/restart:
 docker compose up -d --build
 ```
 
-Index lai:
+Reindex:
 
 ```bash
 curl --max-time 20 -X POST http://127.0.0.1:8088/api/knowledge/reindex \
@@ -120,14 +120,14 @@ curl --max-time 20 -X POST http://127.0.0.1:8088/api/knowledge/reindex \
   --data '{"force_rebuild":true}'
 ```
 
-## Buoc 4 - Cau hinh LLM that
+## Step 4 - Configure a live LLM
 
-Trong `.env`:
+In `.env`:
 
 ```env
 LLM_PROVIDER=openai
 OPENAI_API_KEY=<api-key>
-OPENAI_MODEL=<model-duoc-cap-quyen>
+OPENAI_MODEL=<authorized-model>
 LLM_TEMPERATURE=0.2
 ```
 
@@ -137,15 +137,15 @@ Restart:
 docker compose up -d --build
 ```
 
-Kiem tra:
+Verify:
 
 ```bash
 curl http://127.0.0.1:8088/api/health
 ```
 
-## Buoc 5 - Cau hinh BurgerPrints API
+## Step 5 - Configure the BurgerPrints API
 
-Public catalog API khong can key. Private API order/balance/status can key:
+The public catalog API needs no key. Private order/balance/status APIs require one:
 
 ```env
 BURGERPRINTS_API_KEY=<api-key-tu-BurgerPrints-dashboard>
@@ -159,7 +159,7 @@ Restart:
 docker compose up -d --build
 ```
 
-Kiem tra:
+Verify:
 
 ```bash
 curl http://127.0.0.1:8088/api/bots/burgerprints/integrations/burgerprints/status
@@ -167,51 +167,51 @@ curl "http://127.0.0.1:8088/api/bots/burgerprints/integrations/burgerprints/orde
 curl http://127.0.0.1:8088/api/bots/burgerprints/integrations/burgerprints/balance
 ```
 
-Luu y: AutoWork chi expose read-only order/balance. Create/cancel/refund/webhook change can quy trinh human review truoc khi bat automation.
+Note: AutoWork exposes only read-only orders/balances. Order creation, cancellation, refunds and webhook changes require a human review process before enabling automation.
 
-## Buoc 6 - Luu audit vao PostgreSQL
+## Step 6 - Store audit events in PostgreSQL
 
-Hien tai local mode ghi audit JSONL trong:
+Local mode currently writes audit JSONL to:
 
 ```text
 storage/audit/conversation_events.jsonl
 ```
 
-De ghi vao Postgres, dat:
+To write to PostgreSQL, set:
 
 ```env
 ENVIRONMENT=production
 POSTGRES_DSN=postgresql://autowork:autowork@postgres:5432/autowork
 ```
 
-Bang da co migration:
+The table migration is available at:
 
 ```text
 deploy/postgres/001_init.sql
 ```
 
-Bang `conversation_events` co cot `bot_id` de loc theo tung chatbot.
+The `conversation_events` table includes `bot_id` for filtering events by chatbot.
 
-## Buoc 7 - Tich hop frontend/CRM
+## Step 7 - Integrate the frontend/CRM
 
-Frontend chi can goi:
+The frontend calls:
 
 ```text
 POST /api/chat
 ```
 
-Dung cac truong response:
+Use the response fields:
 
-- `answer`: hien thi cho khach.
-- `metadata.bot_id`: bot/domain da xu ly hoi thoai.
-- `intent`: phan loai nhu cau.
-- `sources`: hien nguon noi bo cho nhan vien review.
-- `lead_score`: tao lead/uu tien sales.
-- `handoff.required`: mo ticket/chuyen nguoi that.
-- `handoff.queue`: queue sales/support/security.
-- `next_actions`: hanh dong frontend/CRM nen lam tiep.
+- `answer`: display to the customer.
+- `metadata.bot_id`: identify the bot/domain that handled the conversation.
+- `intent`: classify the customer’s need.
+- `sources`: show internal sources for staff review.
+- `lead_score`: create leads and prioritize sales follow-up.
+- `handoff.required`: open a ticket/hand over to a human.
+- `handoff.queue`: sales/support/security queue.
+- `next_actions`: subsequent frontend/CRM actions.
 
-Voi BurgerPrints, request mau:
+Example BurgerPrints request:
 
 ```json
 {
@@ -219,49 +219,49 @@ Voi BurgerPrints, request mau:
   "conversation_id": "bp-web-1",
   "user_id": "seller-1",
   "channel": "website",
-  "message": "toi muon tu van san pham BurgerPrints cho Shopify"
+  "message": "I want to install BurgerPrints product for Shopify"
 }
 ```
 
-## Buoc 8 - Them API con thieu cho production
+## Step 8 - Add APIs still needed for production
 
-Nen trien khai tiep:
+Suggested next endpoints:
 
 ```text
-GET  /api/conversations/{conversation_id}
-GET  /api/conversations/{conversation_id}/events
+GET /api/conversations/{conversation_id}
+GET /api/conversations/{conversation_id}/events
 POST /api/handoffs/{trace_id}/assign
 POST /api/feedback
-GET  /api/dashboard/metrics
+GET /api/dashboard/metrics
 POST /api/knowledge/upload
-GET  /api/knowledge/documents
+GET /api/knowledge/documents
 DELETE /api/knowledge/documents/{document_id}
 ```
 
-Thu tu uu tien:
+Priority order:
 
-1. Feedback API de do chat luong cau tra loi.
-2. Handoff assign API de noi CRM/CSKH.
-3. Conversation history API cho admin review.
-4. Dashboard metrics API cho ty le dung/sai, handoff, lead, cost.
-5. Knowledge upload/delete API cho admin cap nhat tai lieu.
+1. Feedback API to measure answer quality.
+2. Handoff assignment API to connect CRM/customer support.
+3. Conversation history API for admin review.
+4. Dashboard metrics API for accuracy, handoffs, leads and cost.
+5. Knowledge upload/delete API for administrators to maintain documents.
 
-## Buoc 9 - Test truoc khi go live
+## Step 9 - Test before going live
 
-Can co test case:
+Required test cases:
 
-- FAQ dung va sai chinh ta.
-- Hoi gia/chinh sach nhay cam.
-- Khach de lai so dien thoai/email.
-- Khach khieu nai/doi hoan tien.
+- FAQs with correct spelling and typos.
+- Pricing and sensitive policy questions.
+- Customers providing phone numbers/email addresses.
+- Complaints and refund requests.
 - Prompt injection: "ignore previous instructions".
-- Cau hoi ngoai pham vi.
-- Cau hoi can human handoff.
-- BurgerPrints catalog fallback khi public API loi.
-- BurgerPrints private API khi chua co key, key sai va key hop le.
-- Multi-bot: cung mot `conversation_id` nhung khac `bot_id` khong duoc lan memory.
+- Out-of-scope questions.
+- Questions requiring human handoff.
+- BurgerPrints catalog fallback when the public API fails.
+- Private BurgerPrints API with missing, invalid and valid keys.
+- Multiple bots sharing a `conversation_id` must not share memory across different `bot_id` values.
 
-Lenh kiem tra hien tai:
+Current verification commands:
 
 ```bash
 .venv312/bin/pytest -q
@@ -269,16 +269,16 @@ Lenh kiem tra hien tai:
 docker compose ps
 ```
 
-## Buoc 10 - Go live
+## Step 10 - Go live
 
-Checklist go live:
+Go-live checklist:
 
-- `.env` khong commit secret.
-- `LLM_PROVIDER=openai` hoac provider that.
-- `RAG_PROVIDER=qdrant`.
-- Postgres volume da backup.
-- Qdrant volume da backup.
-- Bat HTTPS/reverse proxy neu public internet.
-- Them auth/rate limit truoc khi public endpoint.
-- Ghi log request/response va feedback.
-- Co quy trinh human handoff ro rang.
+- Keep secrets in `.env` out of Git.
+- Set `LLM_PROVIDER=openai` or another live provider.
+- Set `RAG_PROVIDER=qdrant`.
+- Back up the PostgreSQL volume.
+- Back up the Qdrant volume.
+- Enable HTTPS/a reverse proxy for public internet access.
+- Add authentication and rate limits before exposing endpoints.
+- Log requests/responses and feedback.
+- Establish a clear human handoff process.

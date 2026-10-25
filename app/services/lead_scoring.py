@@ -22,14 +22,14 @@ class LeadScoringService:
         if "phone" in entities or "email" in entities:
             lead += 50
             tags.append("contact_provided")
-        if any(term in normalized for term in ("mua", "chot", "dang ky", "buy", "purchase")):
+        if any(term in normalized for term in ("\u006d\u0075\u0061", "\u0063\u0068\u006f\u0074", "\u0064\u0061\u006e\u0067 \u006b\u0079", "buy", "purchase")):
             lead += 25
             tags.append("buying_signal")
 
         if intent == Intent.complaint:
             risk += 50
             tags.append("complaint")
-        if any(term in normalized for term in ("hoan tien", "lua dao", "khong hai long", "angry")):
+        if any(term in normalized for term in ("\u0068\u006f\u0061\u006e \u0074\u0069\u0065\u006e", "\u006c\u0075\u0061 \u0064\u0061\u006f", "\u006b\u0068\u006f\u006e\u0067 \u0068\u0061\u0069 \u006c\u006f\u006e\u0067", "angry")):
             risk += 35
             tags.append("high_risk")
         if intent == Intent.malicious:

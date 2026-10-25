@@ -1,25 +1,25 @@
 # BurgerPrints Product Catalog
 
-## Nhom san pham chinh
+## Main product groups
 
-BurgerPrints catalog co cac nhom cong khai: New Arrivals, Best Sellers, Fulfillment Location, Brand, Men's Clothing, Women's Clothing, Kids' Clothing, Accessories, Home & Living, Decoration va Shipping.
+The public catalog includes New Arrivals, Best Sellers, Fulfillment Location, Brand, Men's Clothing, Women's Clothing, Kids' Clothing, Accessories, Home & Living, Decoration and Shipping.
 
 ## Clothing
 
-Men's Clothing gom T-shirts, Tank Tops, Hawaii Shirts, Hoodies, Sweaters, Sweatshirts, Long Sleeves, Sportswear va Footwear. Women's Clothing gom T-shirts, Tank Tops, Hoodies, Sweaters, Sweatshirts, Long Sleeves, Bottoms, Sportswear va Footwear. Kids' Clothing gom T-shirts, Onesies, Hoodies, Sweaters, Sweatshirts, Hawaii Shirts va Pajamas.
+Men's Clothing includes T-shirts, Tank Tops, Hawaii Shirts, Hoodies, Sweaters, Sweatshirts, Long Sleeves, Sportswear and Footwear. Women's Clothing includes T-shirts, Tank Tops, Hoodies, Sweaters, Sweatshirts, Long Sleeves, Bottoms, Sportswear and Footwear. Kids' Clothing includes T-shirts, Onesies, Hoodies, Sweaters, Sweatshirts, Hawaii Shirts and Pajamas.
 
 ## Accessories
 
-Accessories co cac nhom nhu Mugs, Hats, Keychains, Tumblers, Keffiyehs, Phone Cases, Neck Gaiters, Face Masks, Car Accessories, Can Coolers va Tote Bags. Khi khach hoi san pham cu the, bot nen hoi them thi truong ban, platform, volume va muc tieu thiet ke.
+Accessories include Mugs, Hats, Keychains, Tumblers, Keffiyehs, Phone Cases, Neck Gaiters, Face Masks, Car Accessories, Can Coolers and Tote Bags. For a specific product, ask about the sales market, platform, volume and design goals.
 
-## Home living va decoration
+## Home, living and decoration
 
-Home & Living gom Pillows & Covers, Posters, Table Runners, Rugs & Mats, Bathroom, Bedroom, Blankets, Towels, Flags, Quilts, Tapestry va Seasonal Decorations. Decoration gom Ornaments va Seasonal Decorations.
+Home & Living includes Pillows & Covers, Posters, Table Runners, Rugs & Mats, Bathroom, Bedroom, Blankets, Towels, Flags, Quilts, Tapestry and Seasonal Decorations. Decoration includes Ornaments and Seasonal Decorations.
 
-## Fulfillment va shipping
+## Fulfillment and shipping
 
-Catalog cong khai co bo loc fulfillment location: US, UK, EU, China va Vietnam. Shipping method trong catalog gom Economy, Standard, Express va Priority Express. Bot khong duoc cam ket route, phi ship hoac ETA cu the neu khong co live data/API response.
+The public catalog offers fulfillment-location filters for the US, UK, EU, China and Vietnam. Shipping methods include Economy, Standard, Express and Priority Express. Do not promise a specific route, shipping fee or ETA without live data/API results.
 
 ## Public catalog API
 
-AutoWork expose endpoint `/api/bots/burgerprints/products/categories` de lay category tu public catalog API cua BurgerPrints va fallback local. Endpoint nay phu hop cho chatbot tu van nhom san pham, nhung khong thay the bao gia, SKU availability hoac catalog detail live.
+AutoWork exposes `/api/bots/burgerprints/products/categories` to retrieve categories from the BurgerPrints public catalog API with a local fallback. This supports category recommendations; it does not replace a quote, SKU availability check or live catalog details.

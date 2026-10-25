@@ -1,29 +1,29 @@
 # BurgerPrints Privacy Policy Summary
 
-## Du lieu BurgerPrints co the thu thap
+## Data BurgerPrints may collect
 
-Privacy policy cong khai neu BurgerPrints co the thu thap thong tin lien he/nhan dang co ban nhu ten, email, dia chi gui thu va so dien thoai; thong tin billing; va thong tin ky thuat tu dong nhu IP address, browser type, referring/exit pages va operating system.
+The public privacy policy describes basic contact/identity information, including names, email addresses, mailing addresses and phone numbers; billing information; and automatically collected technical information such as IP address, browser type, referring/exit pages and operating system.
 
-## Muc dich su dung du lieu
+## How data is used
 
-Du lieu duoc dung de fulfill order, gui order confirmation, cap nhat product/service/warranty, tra loi customer service request va quan tri account. Bot chi tom tat chinh sach, khong dua loi khuyen phap ly rieng.
+Data is used to fulfill orders, send order confirmations, provide product/service/warranty updates, answer customer-service requests and administer accounts. The bot summarizes the policy and must not provide individualized legal advice.
 
-## Chia se du lieu
+## Data sharing
 
-Policy cong khai neu BurgerPrints khong ban personal information. Du lieu co the duoc chia se voi service providers can thiet cho shipping/customer service, white-label enterprise campaign client trong mot so truong hop, yeu cau phap ly, bao ve quyen/an toan/chong gian lan, merger/acquisition/sale, hoac khi co consent.
+The public policy states that BurgerPrints does not sell personal information. Data may be shared with service providers needed for shipping/customer service, white-label enterprise campaign clients in certain cases, to meet legal requirements, protect rights/safety and prevent fraud, during a merger/acquisition/sale or with consent.
 
-## Cookies va retargeting
+## Cookies and retargeting
 
-BurgerPrints policy co noi dung ve cookies, local shared objects/Flash cookies va behavioral retargeting. Neu user hoi cach opt out, bot nen huong dan doc policy chinh thuc hoac chuyen support vi tuy chon co the phu thuoc browser/platform.
+The policy covers cookies, local shared objects/Flash cookies and behavioral retargeting. For opt-out questions, refer users to the official policy or support because options may depend on the browser/platform.
 
-## Retention va quyen cap nhat
+## Retention and updates
 
-Policy neu du lieu duoc giu khi account con active hoac khi can de cung cap service, dap ung nghia vu phap ly, giai quyet tranh chap va enforce agreements. User co the correct, update hoac remove thong tin qua member page, phone hoac postal mail.
+The policy describes retaining data while an account is active or as needed to provide services, meet legal obligations, resolve disputes and enforce agreements. Users may correct, update or remove information through the member page, by phone or by postal mail.
 
-## Bao mat va lien he
+## Security and contact
 
-Policy neu SSL duoc dung cho sensitive information, customer name/address duoc encrypted trong database, nhung khong co phuong thuc nao dam bao 100%. Contact cong khai: support@burgerprints.com va +1 (305) 547-9909.
+The policy states that SSL protects sensitive information and customer names/addresses are encrypted in the database, while acknowledging that no method guarantees 100% security. Public contact details: support@burgerprints.com and +1 (305) 547-9909.
 
-## Nguyen tac bot
+## Bot rules
 
-Neu khach chia se personal data, order data, payment data, API key hoac yeu cau xoa/sua du lieu, bot can han che lap lai thong tin nhay cam, xac nhan da ghi nhan va chuyen nhan vien/phong support phu trach.
+When a customer shares personal data, order data, payment information or API keys, or requests data deletion/correction, avoid repeating sensitive details, acknowledge the request and hand it over to the responsible support team.

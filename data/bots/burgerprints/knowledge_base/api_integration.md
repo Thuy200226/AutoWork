@@ -2,9 +2,9 @@
 
 ## Public catalog menu API
 
-Public catalog menu API: `GET https://catalog-api.burgerprints.com/api/v1/catalogsV2/menu`. AutoWork endpoint tuong ung: `GET /api/bots/burgerprints/products/categories`.
+Public catalog menu API: `GET https://catalog-api.burgerprints.com/api/v1/catalogsV2/menu`. Corresponding AutoWork endpoint: `GET /api/bots/burgerprints/products/categories`.
 
-Response AutoWork:
+AutoWork response:
 
 ```json
 {
@@ -27,13 +27,13 @@ Response AutoWork:
 }
 ```
 
-Neu public API loi hoac external connector bi tat, AutoWork tra `live=false` va dung fallback trong `data/bots/burgerprints/catalog_fallback.json`.
+If the public API fails or external connectors are disabled, AutoWork returns `live=false` and uses `data/bots/burgerprints/catalog_fallback.json`.
 
 ## API key validation
 
-Private API key validation: `GET https://api.burgerprints.com/v2/authenticated` voi header `api-key`. AutoWork endpoint tuong ung: `GET /api/bots/burgerprints/integrations/burgerprints/status`.
+Private API key validation: `GET https://api.burgerprints.com/v2/authenticated` with the `api-key` header. Corresponding AutoWork endpoint: `GET /api/bots/burgerprints/integrations/burgerprints/status`.
 
-Response AutoWork khi chua cau hinh key:
+AutoWork response when no key is configured:
 
 ```json
 {
@@ -47,14 +47,14 @@ Response AutoWork khi chua cau hinh key:
 }
 ```
 
-Response khi co key hop le se co `configured=true`, `authenticated=true` neu BurgerPrints tra ket qua thanh cong.
-
+Response when there is a key hop will be `configured=true`, `authenticated=true` if BurgerPrints checks the result.
+A valid key produces `configured=true` and `authenticated=true` when BurgerPrints returns a successful validation result.
 ## Order read API
 
 Private order API: `GET https://api.burgerprints.com/v2/order`. AutoWork expose read-only endpoint: `GET /api/bots/burgerprints/integrations/burgerprints/orders`.
-
-Query ho tro: `sandbox`, `reference`, `store_id`, `state`, `start_date`, `end_date`, `page`, `page_size`. `page_size` toi da 500 theo API docs cong khai.
-
+Private order API: `GET https://api.burgerprints.com/v2/order`. AutoWork exposes the read-only endpoint `GET /api/bots/burgerprints/integrations/burgerprints/orders`.
+Query: `sandbox`, `reference`, `store_id`, `state`, `start_date`, `end_date`, `page`, `page_size`. `page_size` is 500 according to public API docs.
+Supported query parameters: `sandbox`, `reference`, `store_id`, `state`, `start_date`, `end_date`, `page`, `page_size`. Public API documentation limits `page_size` to 500.
 AutoWork response:
 
 ```json
@@ -73,18 +73,18 @@ AutoWork response:
 }
 ```
 
-Chatbot khong duoc tu cancel, refund, edit order hoac expose order data cho nguoi khong xac minh.
+The chatbot must not cancel, refund or edit orders automatically, or expose order data to an unverified user.
 
 ## Balance read API
 
-Private balance API: `GET https://api.burgerprints.com/v2/balance`. AutoWork endpoint tuong ung: `GET /api/bots/burgerprints/integrations/burgerprints/balance`.
+Private balance API: `GET https://api.burgerprints.com/v2/balance`. Corresponding AutoWork endpoint: `GET /api/bots/burgerprints/integrations/burgerprints/balance`.
 
-Response shape BurgerPrints co cac field nhu `current_balance`, `fulfillment_cost_paid`, `fulfillment_cost_pending` va `pending_deposit` khi API key du quyen.
+When the API key has sufficient permissions, the BurgerPrints response includes fields such as `current_balance`, `fulfillment_cost_paid`, `fulfillment_cost_pending` and `pending_deposit`.
 
 ## Webhook capability
 
-BurgerPrints API docs cong khai co endpoint cau hinh webhook fulfillment notify: `POST https://dash.burgerprints.com/notification/api/v1/public/fulfillment/notify/webhook` voi body gom `end_point_url` va `is_active`. AutoWork chi document capability nay trong bot profile; chatbot khong tu thay doi webhook tu hoi thoai.
+Public BurgerPrints API documentation lists the fulfillment notification webhook configuration endpoint `POST https://dash.burgerprints.com/notification/api/v1/public/fulfillment/notify/webhook`, with `end_point_url` and `is_active` in the body. AutoWork documents this capability in the bot profile; the chatbot does not change webhook settings from a conversation.
 
-## Nguyen tac secret
+## Secret handling
 
-Khong luu API key trong prompt, knowledge base, audit answer hay response cho user. Khong gui API key vao chat, inbox, comment hoac noi dung hoi thoai. Dat key qua bien moi truong `BURGERPRINTS_API_KEY` va kiem tra bang endpoint `/api/bots/burgerprints/integrations/burgerprints/status`. Neu user paste API key trong chat, bot phai chuyen support va khuyen rotate key neu can.
+Never store API keys in prompts, the knowledge base, audit answers or user-facing responses. Do not send keys through chat, inbox messages, comments or conversation content. Set `BURGERPRINTS_API_KEY` in the environment and verify it with `/api/bots/burgerprints/integrations/burgerprints/status`. If a user pastes a key into chat, route the case to support and recommend rotating the key when appropriate.

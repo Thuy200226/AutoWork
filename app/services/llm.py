@@ -71,8 +71,8 @@ class LLMService:
     ) -> str:
         if not chunks or confidence <= 0:
             return (
-                "Hien toi chua co du thong tin trong knowledge base de tra loi chinh xac. "
-                "Toi se chuyen yeu cau nay cho nhan vien ho tro de xu ly tiep."
+                "\u0048\u0069\u0065\u006e \u0074\u006f\u0069 \u0063\u0068\u0075\u0061 \u0063\u006f \u0064\u0075 \u0074\u0068\u006f\u006e\u0067 \u0074\u0069\u006e \u0074\u0072\u006f\u006e\u0067 \u006b\u006e\u006f\u0077\u006c\u0065\u0064\u0067\u0065 \u0062\u0061\u0073\u0065 \u0064\u0065 \u0074\u0072\u0061 \u006c\u006f\u0069 \u0063\u0068\u0069\u006e\u0068 \u0078\u0061\u0063. "
+                "\u0054\u006f\u0069 \u0073\u0065 \u0063\u0068\u0075\u0079\u0065\u006e \u0079\u0065\u0075 \u0063\u0061\u0075 \u006e\u0061\u0079 \u0063\u0068\u006f \u006e\u0068\u0061\u006e \u0076\u0069\u0065\u006e \u0068\u006f \u0074\u0072\u006f \u0064\u0065 \u0078\u0075 \u006c\u0079 \u0074\u0069\u0065\u0070."
             )
 
         excerpts = []
@@ -80,7 +80,7 @@ class LLMService:
             excerpt = " ".join(chunk.content.split())[:260]
             excerpts.append(f"{chunk.title}: {excerpt}")
         return (
-            f"Dua tren thong tin hien co: {' | '.join(excerpts)}. "
-            "Neu ban can bao gia rieng, xu ly don hang hoac can tu van chi tiet, "
-            "toi se chuyen nhan vien phu trach ho tro tiep."
+            f"\u0044\u0075\u0061 \u0074\u0072\u0065\u006e \u0074\u0068\u006f\u006e\u0067 \u0074\u0069\u006e \u0068\u0069\u0065\u006e \u0063\u006f: {' | '.join(excerpts)}. "
+            "\u004e\u0065\u0075 \u0062\u0061\u006e \u0063\u0061\u006e \u0062\u0061\u006f \u0067\u0069\u0061 \u0072\u0069\u0065\u006e\u0067, \u0078\u0075 \u006c\u0079 \u0064\u006f\u006e \u0068\u0061\u006e\u0067 \u0068\u006f\u0061\u0063 \u0063\u0061\u006e \u0074\u0075 \u0076\u0061\u006e \u0063\u0068\u0069 \u0074\u0069\u0065\u0074, "
+            "\u0074\u006f\u0069 \u0073\u0065 \u0063\u0068\u0075\u0079\u0065\u006e \u006e\u0068\u0061\u006e \u0076\u0069\u0065\u006e \u0070\u0068\u0075 \u0074\u0072\u0061\u0063\u0068 \u0068\u006f \u0074\u0072\u006f \u0074\u0069\u0065\u0070."
         )

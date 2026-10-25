@@ -1,18 +1,17 @@
 # FAQ
 
-## Chatbot co the lam gi?
+## What can the chatbot do?
 
-Chatbot co the tra loi cau hoi thuong gap, tu van san pham/dich vu, huong dan quy trinh, ghi nhan nhu cau, tinh diem lead, luu ngu canh hoi thoai va chuyen nhan vien phu trach khi can.
+It can answer FAQs, recommend products and services, explain processes, record customer needs, score leads, retain conversation context and hand over to the responsible staff member.
 
-## Khi nao can inbox?
+## When should a conversation move to a private inbox?
 
-Khong keo khach vao inbox qua som. Chi can inbox khi bao gia rieng, gui hop dong, xac minh thong tin ca nhan, xu ly don hang, khieu nai, hoan tien hoac khach co tin hieu mua cao.
+Do not move customers to an inbox too early. Use a private inbox for custom quotes, contracts, personal-information verification, order issues, complaints, refunds or strong purchase signals.
 
-## Vi sao can knowledge base?
+## Why use a knowledge base?
 
-Knowledge base giup chatbot tra loi dung du lieu doanh nghiep, giam hallucination va tao nguon trich dan cho nhan vien review. Tai lieu nen duoc chuan hoa thanh Markdown, HTML, JSON hoac database co metadata.
+A knowledge base grounds answers in business data, reduces hallucinations and provides sources for staff review. Standardize documents as Markdown, HTML, JSON or database records with metadata.
 
-## Nen test chatbot nhu the nao?
+## How should the chatbot be tested?
 
-Can test bang comment/inbox that: sai chinh ta, viet tat, emoji, spam, prompt injection, khach nong tinh, hoi ngoai pham vi, hoi gia, hoi so sanh, doi giam gia va khieu nai.
-
+Test realistic comments and inbox messages: typos, abbreviations, emoji, spam, prompt injection, angry customers, out-of-scope questions, pricing, comparisons, discount requests and complaints.
